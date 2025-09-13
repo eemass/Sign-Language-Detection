@@ -1,0 +1,65 @@
+# ----------------------------
+# Python
+# ----------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Distribution / packaging
+*.egg-info/
+*.egg
+dist/
+build/
+
+# ----------------------------
+# OS files
+# ----------------------------
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# ----------------------------
+# IDE / Editor
+# ----------------------------
+.vscode/
+.idea/
+
+# ----------------------------
+# Project-specific
+# ----------------------------
+# Raw / processed data
+MP_DATA/
+data/
+datasets/
+
+# Model checkpoints / exports
+models/checkpoints/
+models/exported/
+*.h5
+*.pb
+*.tflite
+*.pth
+*.onnx
+
+# ----------------------------
+# Logs / temp
+# ----------------------------
+*.log
+*.tmp
+*.bak
+
+# ----------------------------
+# Jupyter
+# ----------------------------
+.ipynb_checkpoints/
