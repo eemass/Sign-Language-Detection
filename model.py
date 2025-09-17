@@ -1,8 +1,10 @@
 import os
+import tensorflow as tf
+from pathlib import Path
 from keras.models import Sequential
 from keras.layers import LSTM, Dense
 from keras.callbacks import TensorBoard
-from config import actions
+from config import actions, MODEL_PATH
 from utils import load_data, split_data
 
 log_dir = os.path.join('Logs')
@@ -21,8 +23,15 @@ def build_model():
     return model
 
 def load_or_train_model():
+    if os.path.exists(MODEL_PATH):
+        return tf.keras.models.load_model(MODEL_PATH)
+    
     X, y = load_data()
-    X_train, X_test, y_train, y_test = split_data()
+    X_train, X_test, y_train, y_test = split_data(X, y)
     model = build_model()
-
     model.fit(X_train, y_train, epochs=2000, callbacks=[tb_callback])
+
+    Path(MODEL_PATH).parent.mkdir(parents=True, exist_ok=True)
+    model.save(MODEL_PATH)
+
+    return model

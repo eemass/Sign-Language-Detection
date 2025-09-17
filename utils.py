@@ -2,7 +2,7 @@ import cv2
 import os
 import numpy as np
 import mediapipe as mp
-from config import actions, num_sequences, sequence_length, DATA_PATH
+from config import actions, num_sequences, sequence_length, DATA_PATH, colors
 from keras.utils import to_categorical
 from sklearn.model_selection import train_test_split
 
@@ -54,6 +54,7 @@ def load_data():
                 res = np.load(os.path.join(DATA_PATH, action, str(sequence), "{}.npy".format(frame)))
                 window.append(res)
             sequences.append(window)
+            labels.append(label_map[action])
 
     X = np.array(sequences)
     y = to_categorical(labels).astype(int)
@@ -64,3 +65,12 @@ def split_data(X, y):
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.05)
 
     return X_train, X_test, y_train, y_test
+
+def prob_viz(res, actions, input_frame, colors):
+    output_frame = input_frame.copy()
+
+    for num, prob in enumerate(res):
+        cv2.rectangle(output_frame, (0, 60+num*40), (int(prob*100), 90+num*40), colors[num], -1)
+        cv2.putText(output_frame, actions[num], (0, 85+num*40), cv2.FONT_HERSHEY_SIMPLEX, 1, (255,255,255), 2, cv2.LINE_AA)
+
+    return output_frame
