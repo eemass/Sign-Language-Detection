@@ -5,7 +5,7 @@ from matplotlib import pyplot as plt
 import mediapipe as mp
 
 from utils import draw_landmarks, extract_keypoints, mediapipe_detection, prob_viz
-from config import actions, DATA_PATH, num_sequences, sequence_length, colors
+from config import actions, DATA_PATH, num_sequences, sequence_length, colors, threshold
 from model import load_or_train_model
 
 mp_holistic = mp.solutions.holistic
@@ -14,8 +14,7 @@ model = load_or_train_model()
 
 sequence = []
 sentence = []
-threshold = 0.9
-
+predictions = []
 cap = cv2.VideoCapture(0, cv2.CAP_AVFOUNDATION)
 
 with mp_holistic.Holistic(min_detection_confidence=0.5, min_tracking_confidence=0.5) as holistic:
@@ -31,19 +30,20 @@ with mp_holistic.Holistic(min_detection_confidence=0.5, min_tracking_confidence=
 
         if len(sequence) == sequence_length:
             res = model.predict(np.expand_dims(sequence, axis=0))[0]
-            print(np.argmax(res))
             print(actions[np.argmax(res)])
+            predictions.append(np.argmax(res))
 
-            if res[np.argmax(res)] > threshold:
-                if len(sentence) > 0:
-                    if actions[np.argmax(res)] != sentence[-1]:
+            if np.unique(predictions[-10:])[0] == np.argmax(res):
+                if res[np.argmax(res)] > threshold:
+                    if len(sentence) > 0:
+                        if actions[np.argmax(res)] != sentence[-1]:
+                            sentence.append(actions[np.argmax(res)])
+                    else:
                         sentence.append(actions[np.argmax(res)])
-                else:
-                    sentence.append(actions[np.argmax(res)])
 
             if len(sentence) > 5:
                 sentence = sentence[-5:]
-        
+            
             image = prob_viz(res, actions, image, colors)
 
         cv2.rectangle(image, (0,0), (640, 40), (245, 117, 16), -1)

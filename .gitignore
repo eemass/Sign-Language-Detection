@@ -63,3 +63,7 @@ models/exported/
 # Jupyter
 # ----------------------------
 .ipynb_checkpoints/
+
+Logs/
+
+model/
